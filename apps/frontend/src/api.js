@@ -10,6 +10,21 @@ async function parseErrorMessage(res) {
   }
 }
 
+const RETRY_DELAY_MS = 500
+
+// fetch only rejects when no response arrived at all (dropped connection, flaky network);
+// HTTP errors like 404/500 resolve normally and are not retried. Only GETs are retried:
+// repeating a POST could e.g. create a second reservation if the first one did reach the server.
+async function fetchWithRetry(url, options) {
+  try {
+    return await fetch(url, options)
+  } catch (err) {
+    if (options.method !== 'GET') throw err
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
+    return fetch(url, options)
+  }
+}
+
 async function request(method, path, { params, body } = {}) {
   const url = new URL(`${GATEWAY_URL}${path}`, window.location.origin)
   if (params) {
@@ -17,7 +32,7 @@ async function request(method, path, { params, body } = {}) {
       if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, value)
     }
   }
-  const res = await fetch(url, {
+  const res = await fetchWithRetry(url, {
     method,
     credentials: 'include',
     headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
