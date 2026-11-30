@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { searchScreenings, getMovieById } from '../api.js'
+import { searchScreenings, moviesFromScreenings } from '../api.js'
 import Poster from '../components/Poster.jsx'
 import { EmptyState, ErrorState, Skeleton } from '../components/Feedback.jsx'
 import { useI18n } from '../i18n/LanguageContext.jsx'
@@ -53,18 +53,10 @@ function Schedule() {
     until.setDate(until.getDate() + 1)
     // date_from = now, so showtimes that already started today never reach the page
     searchScreenings({ dateFrom: new Date().toISOString(), dateTo: until.toISOString() })
-      .then(async (data) => {
+      .then((data) => {
         if (cancelled) return
         setScreenings(data)
-        const movieIds = [...new Set(data.map((s) => s.movie_id))]
-        // allSettled so one failing movie doesn't blank the whole schedule
-        const results = await Promise.allSettled(movieIds.map((id) => getMovieById(id)))
-        if (cancelled) return
-        const byId = {}
-        results.forEach((r) => {
-          if (r.status === 'fulfilled') byId[r.value.id] = r.value
-        })
-        setDetails(byId)
+        setDetails(moviesFromScreenings(data))
       })
       .catch((err) => {
         if (!cancelled) setError(err.message)

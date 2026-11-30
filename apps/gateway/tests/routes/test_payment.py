@@ -210,7 +210,6 @@ async def test_create_payment_reservation_not_pending(
 async def test_stripe_webhook(
     client: AsyncClient, test_settings: Auth0Settings
 ) -> None:
-
     route = respx.post(f"{test_settings.payment_service_url}/payment/webhook").mock(
         return_value=Response(status_code=200, json={})
     )

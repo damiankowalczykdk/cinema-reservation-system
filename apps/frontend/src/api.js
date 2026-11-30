@@ -10,6 +10,21 @@ async function parseErrorMessage(res) {
   }
 }
 
+const RETRY_DELAY_MS = 500
+
+// fetch only rejects when no response arrived at all (dropped connection, flaky network);
+// HTTP errors like 404/500 resolve normally and are not retried. Only GETs are retried:
+// repeating a POST could e.g. create a second reservation if the first one did reach the server.
+async function fetchWithRetry(url, options) {
+  try {
+    return await fetch(url, options)
+  } catch (err) {
+    if (options.method !== 'GET') throw err
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
+    return fetch(url, options)
+  }
+}
+
 async function request(method, path, { params, body } = {}) {
   const url = new URL(`${GATEWAY_URL}${path}`, window.location.origin)
   if (params) {
@@ -17,7 +32,7 @@ async function request(method, path, { params, body } = {}) {
       if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, value)
     }
   }
-  const res = await fetch(url, {
+  const res = await fetchWithRetry(url, {
     method,
     credentials: 'include',
     headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
@@ -103,6 +118,25 @@ const searchScreenings = ({ movieId, cinemaId, dateFrom, dateTo } = {}) =>
     params: { movie_id: movieId, cinema_id: cinemaId, date_from: dateFrom, date_to: dateTo },
   })
 
+// every search row carries its movie's fields, so the movies of a listing come from the rows
+// themselves instead of one GET /movies/{id} per movie: movie_id -> { id, title, genre, ... }
+function moviesFromScreenings(screenings) {
+  const byId = {}
+  for (const s of screenings) {
+    byId[s.movie_id] ??= {
+      id: s.movie_id,
+      title: s.movie_title,
+      genre: s.genre,
+      duration_minutes: s.duration_minutes,
+      release_date: s.release_date,
+      description: s.description,
+      poster_path: s.poster_path,
+      trailer_key: s.trailer_key,
+    }
+  }
+  return byId
+}
+
 // --- reservations ---
 // Identity is inferred by the gateway from your session cookie, not sent explicitly:
 // logged in -> reservation gets your user_id; not logged in -> pass guest_email instead.
@@ -155,6 +189,7 @@ export {
   updateScreening,
   deleteScreening,
   searchScreenings,
+  moviesFromScreenings,
   createReservation,
   getReservationGroup,
   getUserReservations,

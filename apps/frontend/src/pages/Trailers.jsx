@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { searchScreenings, getMovieById } from '../api.js'
+import { searchScreenings, moviesFromScreenings } from '../api.js'
 import { EmptyState, ErrorState, Skeleton } from '../components/Feedback.jsx'
 import { useI18n } from '../i18n/LanguageContext.jsx'
 import { formatDuration, genreLabel } from '../format.js'
@@ -19,15 +19,11 @@ function Trailers() {
     let cancelled = false
     // same call as the home page, so both list exactly the same movies
     searchScreenings()
-      .then(async (screenings) => {
-        const movieIds = [...new Set(screenings.map((s) => s.movie_id))]
-        // allSettled so one failing movie doesn't blank the whole page
-        const results = await Promise.allSettled(movieIds.map((id) => getMovieById(id)))
+      .then((screenings) => {
         if (cancelled) return
         setMovies(
-          results
-            .filter((r) => r.status === 'fulfilled' && r.value.trailer_key)
-            .map((r) => r.value)
+          Object.values(moviesFromScreenings(screenings))
+            .filter((m) => m.trailer_key)
             .sort((a, b) => a.title.localeCompare(b.title)),
         )
       })

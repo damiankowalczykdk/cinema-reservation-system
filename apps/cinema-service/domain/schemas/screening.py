@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from core.config import settings
@@ -42,6 +42,11 @@ class SearchScreeningRead(BaseModel):
     city: str
     genre: Genre
     currency: str = settings.currency
+    duration_minutes: int
+    release_date: date
+    description: str
+    trailer_key: str | None = None
+    poster_path: str | None = None
 
 
 class ScreeningRead(BaseModel):

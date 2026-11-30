@@ -29,4 +29,7 @@ async def refund(group_id: int, service: Service):
 
 @router.post("/webhook", status_code=status.HTTP_200_OK, summary="Stripe webhook")
 async def stripe_webhook(request: Request, service: Service) -> Response:
-    return await service.stripe_webhook(request)
+    payload = await request.body()
+    sig_header = request.headers.get("Stripe-Signature")
+    await service.stripe_webhook(payload, sig_header)
+    return Response(status_code=status.HTTP_200_OK)

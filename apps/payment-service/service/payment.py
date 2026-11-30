@@ -8,7 +8,6 @@ from core.exceptions import ConflictException
 from core.http_client import ServiceRequestClient
 from domain.model.payment import Payment, Status
 from domain.schemas.payment import CheckoutSessionRead, CreatePayment
-from fastapi import Request, Response
 from fastapi.exceptions import HTTPException
 from repository.payment import PaymentRepository
 from sqlalchemy.exc import IntegrityError
@@ -162,9 +161,7 @@ class PaymentService:
         await self.repository.update(reservation_active)
         return
 
-    async def stripe_webhook(self, request: Request) -> Response:
-        payload = await request.body()
-        sig_header = request.headers.get("Stripe-Signature")
+    async def stripe_webhook(self, payload: bytes, sig_header: str | None) -> None:
 
         try:
             event = stripe.Webhook.construct_event(
@@ -187,8 +184,6 @@ class PaymentService:
                 event.data.object.payment_status,
                 int(event.data.object.metadata.group_id),
             )
-
-        return Response(status_code=200)
 
     async def _refund_payment(self, payment: Payment) -> None:
         try:
