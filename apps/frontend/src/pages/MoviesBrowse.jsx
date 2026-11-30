@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { searchScreenings, getMovieById } from '../api.js'
+import { searchScreenings, moviesFromScreenings } from '../api.js'
 import Poster from '../components/Poster.jsx'
 import { PosterGridSkeleton, EmptyState, ErrorState } from '../components/Feedback.jsx'
 import { useI18n } from '../i18n/LanguageContext.jsx'
@@ -48,19 +48,10 @@ function MoviesBrowse() {
   useEffect(() => {
     let cancelled = false
     searchScreenings()
-      .then(async (screenings) => {
+      .then((screenings) => {
         if (cancelled) return
-        const grouped = groupByMovie(screenings)
-        setMovies(grouped)
-        // the search endpoint only carries titles; pull genre/duration/description per movie.
-        // allSettled so one failing movie doesn't blank the whole listing
-        const results = await Promise.allSettled(grouped.map((m) => getMovieById(m.movie_id)))
-        if (cancelled) return
-        const byId = {}
-        results.forEach((r) => {
-          if (r.status === 'fulfilled') byId[r.value.id] = r.value
-        })
-        setDetails(byId)
+        setMovies(groupByMovie(screenings))
+        setDetails(moviesFromScreenings(screenings))
       })
       .catch((err) => {
         if (!cancelled) setError(err.message)

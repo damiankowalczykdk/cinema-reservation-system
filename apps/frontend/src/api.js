@@ -118,6 +118,25 @@ const searchScreenings = ({ movieId, cinemaId, dateFrom, dateTo } = {}) =>
     params: { movie_id: movieId, cinema_id: cinemaId, date_from: dateFrom, date_to: dateTo },
   })
 
+// every search row carries its movie's fields, so the movies of a listing come from the rows
+// themselves instead of one GET /movies/{id} per movie: movie_id -> { id, title, genre, ... }
+function moviesFromScreenings(screenings) {
+  const byId = {}
+  for (const s of screenings) {
+    byId[s.movie_id] ??= {
+      id: s.movie_id,
+      title: s.movie_title,
+      genre: s.genre,
+      duration_minutes: s.duration_minutes,
+      release_date: s.release_date,
+      description: s.description,
+      poster_path: s.poster_path,
+      trailer_key: s.trailer_key,
+    }
+  }
+  return byId
+}
+
 // --- reservations ---
 // Identity is inferred by the gateway from your session cookie, not sent explicitly:
 // logged in -> reservation gets your user_id; not logged in -> pass guest_email instead.
@@ -170,6 +189,7 @@ export {
   updateScreening,
   deleteScreening,
   searchScreenings,
+  moviesFromScreenings,
   createReservation,
   getReservationGroup,
   getUserReservations,

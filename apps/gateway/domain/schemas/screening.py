@@ -1,7 +1,9 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict
+
+from domain.schemas.movie import Genre
 
 
 class CreateScreening(BaseModel):
@@ -34,7 +36,14 @@ class SearchScreeningRead(BaseModel):
     hall_id: int
     start_time: datetime
     price: Decimal
+    city: str
+    genre: Genre
     currency: str
+    duration_minutes: int
+    release_date: date
+    description: str
+    trailer_key: str | None = None
+    poster_path: str | None = None
 
 
 class ScreeningRead(BaseModel):

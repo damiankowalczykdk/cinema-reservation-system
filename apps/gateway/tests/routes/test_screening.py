@@ -120,7 +120,14 @@ async def test_search_screening(
                     "hall_id": 1,
                     "start_time": "2026-09-06T18:00:00Z",
                     "price": 19.99,
+                    "city": "Test City",
+                    "genre": "crime",
                     "currency": "pln",
+                    "duration_minutes": 50,
+                    "release_date": "2026-11-30",
+                    "description": "Description",
+                    "trailer_key": None,
+                    "poster_path": None,
                 }
             ],
         )

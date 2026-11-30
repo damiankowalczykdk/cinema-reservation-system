@@ -76,6 +76,10 @@ class ScreeningRepository(GenericRepository[Screening]):
                 Movie.poster_path.label("poster_path"),
                 Cinema.city.label("city"),
                 Movie.genre.label("genre"),
+                Movie.duration_minutes.label("duration_minutes"),
+                Movie.release_date.label("release_date"),
+                Movie.description.label("description"),
+                Movie.trailer_key.label("trailer_key"),
             )
             .join(Hall, Hall.id == Screening.hall_id)
             .where(*conditions)
