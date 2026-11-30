@@ -666,7 +666,9 @@ async def test_refund_payment_stripe_error(
         await payment_service_stripe_error.refund(1)
 
 
-async def test_stripe_webhook_success(payment_service: PaymentService) -> None:
+async def test_stripe_webhook_success(
+    payment_service: PaymentService, mock_repository: AsyncMock
+) -> None:
     payload = json.dumps(
         {
             "id": "evt_test_123",
@@ -686,13 +688,9 @@ async def test_stripe_webhook_success(payment_service: PaymentService) -> None:
         payload, settings.stripe_webhook_secret
     )
 
-    request = MagicMock()
-    request.body = AsyncMock(return_value=payload.encode("utf-8"))
-    request.headers = {"Stripe-Signature": signature}
+    await payment_service.stripe_webhook(payload.encode("utf-8"), signature)
 
-    response = await payment_service.stripe_webhook(request)
-
-    assert response.status_code == 200
+    mock_repository.get_by_stripe_session_id.assert_called_once()
 
 
 async def test_stripe_webhook_invalid_signature(
@@ -713,12 +711,8 @@ async def test_stripe_webhook_invalid_signature(
         }
     )
 
-    request = MagicMock()
-    request.body = AsyncMock(return_value=payload.encode("utf-8"))
-    request.headers = {"Stripe-Signature": "bad_signature"}
-
     with pytest.raises(HTTPException):
-        await payment_service.stripe_webhook(request)
+        await payment_service.stripe_webhook(payload.encode("utf-8"), "bad_signature")
 
 
 async def test_stripe_webhook_invalid_payload(
@@ -730,9 +724,5 @@ async def test_stripe_webhook_invalid_payload(
         payload, settings.stripe_webhook_secret
     )
 
-    request = MagicMock()
-    request.body = AsyncMock(return_value=payload.encode("utf-8"))
-    request.headers = {"Stripe-Signature": signature}
-
     with pytest.raises(HTTPException):
-        await payment_service.stripe_webhook(request)
+        await payment_service.stripe_webhook(payload.encode("utf-8"), signature)

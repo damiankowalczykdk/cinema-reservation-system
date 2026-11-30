@@ -38,3 +38,4 @@ asyncio_default_test_loop_scope = "session"
 
 [tool.coverage.run]
 omit = ["api/dependencies.py"]
+concurrency = ["greenlet", "thread"]

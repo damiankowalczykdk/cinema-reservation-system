@@ -2,6 +2,7 @@ import json
 
 import stripe
 from core.config import settings
+from fastapi import status
 from httpx import AsyncClient
 
 
@@ -95,7 +96,7 @@ async def test_stripe_webhook(client: AsyncClient) -> None:
         headers={"Stripe-Signature": signature},
     )
 
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK
 
 
 async def test_health(client: AsyncClient) -> None:
