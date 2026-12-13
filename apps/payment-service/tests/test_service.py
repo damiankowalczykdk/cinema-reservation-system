@@ -1,5 +1,5 @@
 import json
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock
 
 import pytest
 import stripe
@@ -550,10 +550,12 @@ async def test_refund_expire_fails_session_open_raises_502(
 
     mock_repository.get_by_active_group_id = AsyncMock(return_value=payment)
 
-    fake_stripe_client.v1.checkout.sessions.retrieve.return_value = MagicMock(
+    fake_stripe_client.v1.checkout.sessions.retrieve_async.return_value = AsyncMock(
         status="open", payment_intent="p1_123"
     )
-    fake_stripe_client.v1.checkout.sessions.expire.side_effect = stripe.StripeError()
+    fake_stripe_client.v1.checkout.sessions.expire_async.side_effect = (
+        stripe.StripeError()
+    )
 
     with pytest.raises(HTTPException):
         await payment_service.refund(1)
@@ -575,10 +577,12 @@ async def test_refund_expire_fails_session_complete_refunds(
 
     mock_repository.get_by_active_group_id = AsyncMock(return_value=payment)
 
-    fake_stripe_client.v1.checkout.sessions.retrieve.return_value = MagicMock(
+    fake_stripe_client.v1.checkout.sessions.retrieve_async.return_value = AsyncMock(
         status="complete", payment_intent="p1_123"
     )
-    fake_stripe_client.v1.checkout.sessions.expire.side_effect = stripe.StripeError()
+    fake_stripe_client.v1.checkout.sessions.expire_async.side_effect = (
+        stripe.StripeError()
+    )
 
     await payment_service.refund(1)
 
@@ -599,10 +603,12 @@ async def test_refund_expire_fails_session_expired_sets_failed(
 
     mock_repository.get_by_active_group_id = AsyncMock(return_value=payment)
 
-    fake_stripe_client.v1.checkout.sessions.retrieve.return_value = MagicMock(
+    fake_stripe_client.v1.checkout.sessions.retrieve_async.return_value = AsyncMock(
         status="expired"
     )
-    fake_stripe_client.v1.checkout.sessions.expire.side_effect = stripe.StripeError()
+    fake_stripe_client.v1.checkout.sessions.expire_async.side_effect = (
+        stripe.StripeError()
+    )
 
     await payment_service.refund(1)
 
@@ -623,8 +629,12 @@ async def test_refund_expire_fails_retrieve_fails_502(
 
     mock_repository.get_by_active_group_id = AsyncMock(return_value=payment)
 
-    fake_stripe_client.v1.checkout.sessions.retrieve.side_effect = stripe.StripeError()
-    fake_stripe_client.v1.checkout.sessions.expire.side_effect = stripe.StripeError()
+    fake_stripe_client.v1.checkout.sessions.retrieve_async.side_effect = (
+        stripe.StripeError()
+    )
+    fake_stripe_client.v1.checkout.sessions.expire_async.side_effect = (
+        stripe.StripeError()
+    )
 
     with pytest.raises(HTTPException):
         await payment_service.refund(1)
