@@ -44,13 +44,13 @@ async def db_session(engine: AsyncEngine) -> AsyncGenerator[AsyncSession]:
 
 @pytest.fixture
 def fake_stripe_client():
-    mock = MagicMock()
-    mock.v1.checkout.sessions.create.return_value = MagicMock(
+    mock = AsyncMock()
+    mock.v1.checkout.sessions.create_async.return_value = AsyncMock(
         id="cs_123",
         url="https://checkout.stripe.com/test",
         expires_at=datetime.now(UTC),
     )
-    mock.v1.checkout.sessions.retrieve.return_value = MagicMock(
+    mock.v1.checkout.sessions.retrieve_async.return_value = AsyncMock(
         status="open",
         url="https://checkout.stripe.com/test",
         payment_intent="pi_123",
@@ -61,19 +61,19 @@ def fake_stripe_client():
 
 @pytest.fixture
 def fake_stripe_client_stripe_error():
-    mock = MagicMock()
-    mock.v1.checkout.sessions.create.side_effect = stripe.StripeError()
-    mock.v1.checkout.sessions.retrieve.side_effect = stripe.StripeError()
+    mock = AsyncMock()
+    mock.v1.checkout.sessions.create_async.side_effect = stripe.StripeError()
+    mock.v1.checkout.sessions.retrieve_async.side_effect = stripe.StripeError()
     return mock
 
 
 @pytest.fixture
-def fake_stripe_client_provider_error():
-    mock = MagicMock()
-    mock.v1.checkout.sessions.create.return_value = MagicMock(
+async def fake_stripe_client_provider_error():
+    mock = AsyncMock()
+    mock.v1.checkout.sessions.create_async.return_value = AsyncMock(
         id="cs_123", url="https://checkout.stripe.com/test"
     )
-    mock.v1.checkout.sessions.retrieve.return_value = MagicMock(
+    mock.v1.checkout.sessions.retrieve_async.return_value = AsyncMock(
         status="open", url="https://checkout.stripe.com/test", payment_intent=123
     )
     return mock
@@ -81,11 +81,11 @@ def fake_stripe_client_provider_error():
 
 @pytest.fixture
 def fake_stripe_client_expired():
-    mock = MagicMock()
-    mock.v1.checkout.sessions.create.return_value = MagicMock(
+    mock = AsyncMock()
+    mock.v1.checkout.sessions.create_async.return_value = AsyncMock(
         id="cs_123", url="https://checkout.stripe.com/test"
     )
-    mock.v1.checkout.sessions.retrieve.return_value = MagicMock(
+    mock.v1.checkout.sessions.retrieve_async.return_value = AsyncMock(
         status="expired",
         url="https://checkout.stripe.com/test",
         payment_intent="pi_123",

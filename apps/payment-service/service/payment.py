@@ -130,13 +130,15 @@ class PaymentService:
 
         try:
             if reservation_active.status == Status.PENDING:
-                checkout_session.expire(reservation_active.stripe_session_id)
+                await checkout_session.expire_async(
+                    reservation_active.stripe_session_id
+                )
                 reservation_active.status = Status.FAILED
                 await self.repository.update(reservation_active)
 
         except stripe.StripeError:
             try:
-                session_retrieve = checkout_session.retrieve(
+                session_retrieve = await checkout_session.retrieve_async(
                     reservation_active.stripe_session_id
                 )
                 if session_retrieve.status == "open":
@@ -187,7 +189,7 @@ class PaymentService:
 
     async def _refund_payment(self, payment: Payment) -> None:
         try:
-            checkout_session = self.client.v1.checkout.sessions.retrieve(
+            checkout_session = await self.client.v1.checkout.sessions.retrieve_async(
                 payment.stripe_session_id
             )
             payment_intent = checkout_session.payment_intent
@@ -195,7 +197,9 @@ class PaymentService:
             if not isinstance(payment_intent, str):
                 raise HTTPException(status_code=502, detail="Payment provider error")
 
-            self.client.v1.refunds.create({"payment_intent": payment_intent})
+            await self.client.v1.refunds.create_async(
+                {"payment_intent": payment_intent}
+            )
             payment.status = Status.REFUNDED
 
         except stripe.StripeError:
@@ -218,8 +222,10 @@ class PaymentService:
 
         if reservation_active is not None:
             if reservation_active.status == Status.PENDING:
-                checkout_active_session = self.client.v1.checkout.sessions.retrieve(
-                    reservation_active.stripe_session_id
+                checkout_active_session = (
+                    await self.client.v1.checkout.sessions.retrieve_async(
+                        reservation_active.stripe_session_id
+                    )
                 )
 
                 if checkout_active_session.status == "expired":
@@ -255,7 +261,7 @@ class PaymentService:
     async def _create_stripe_session(
         self, group_id: int, currency: str, amount: Decimal, stripe_expires_at: int
     ) -> stripe.checkout.Session:
-        checkout_session = self.client.v1.checkout.sessions.create(
+        checkout_session = await self.client.v1.checkout.sessions.create_async(
             params={
                 "line_items": [
                     {
