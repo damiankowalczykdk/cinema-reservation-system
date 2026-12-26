@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { searchScreenings, getMovieById } from '../api.js'
+import MovieDescription from '../components/MovieDescription.jsx'
 import Poster from '../components/Poster.jsx'
 import { EmptyState, ErrorState, Skeleton } from '../components/Feedback.jsx'
 import { useI18n } from '../i18n/LanguageContext.jsx'
@@ -95,7 +96,7 @@ function MovieDetail() {
               <span>{t('movie.released', { year: new Date(movie.release_date).getFullYear() })}</span>
             </div>
           )}
-          {movie?.description && <p className="movie-hero__desc">{movie.description}</p>}
+          {movie?.description && <MovieDescription key={movie.id} text={movie.description} />}
         </div>
       </section>
 

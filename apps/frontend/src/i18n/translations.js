@@ -75,6 +75,8 @@ const translations = {
     'movie.chooseDay': 'Choose a day',
     'movie.showAllDays': '+ Show all',
     'movie.showFewerDays': 'Show fewer',
+    'movie.expandDescription': 'Show more',
+    'movie.collapseDescription': 'Show less',
 
     'schedule.title': 'Schedule',
     'schedule.subtitle': 'Every showtime for the next 7 days. Pick a time to choose your seats.',
@@ -242,6 +244,8 @@ const translations = {
     'movie.chooseDay': 'Wybierz dzień',
     'movie.showAllDays': '+ Pokaż wszystkie',
     'movie.showFewerDays': 'Pokaż mniej',
+    'movie.expandDescription': 'Rozwiń',
+    'movie.collapseDescription': 'Zwiń',
 
     'schedule.title': 'Repertuar',
     'schedule.subtitle': 'Wszystkie seanse na najbliższe 7 dni. Kliknij godzinę, aby wybrać miejsca.',

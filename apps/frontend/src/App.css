@@ -1008,6 +1008,16 @@ pre {
   margin-top: 18px;
 }
 
+button.movie-hero__toggle,
+button.movie-hero__toggle:hover:not(:disabled) {
+  padding: 8px 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+}
+
 @media (max-width: 720px) {
   .movie-hero {
     grid-template-columns: 120px 1fr;
