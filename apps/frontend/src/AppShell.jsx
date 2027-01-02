@@ -82,6 +82,7 @@ function AppShell() {
       <footer className="footer">
         <div className="container footer__inner">
           <span>{t('footer.rights', { year: new Date().getFullYear() })}</span>
+          <Link to="/privacy">{t('footer.privacy')}</Link>
           <span>{t('footer.payments')}</span>
         </div>
       </footer>

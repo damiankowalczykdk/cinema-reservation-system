@@ -12,6 +12,7 @@ import MovieDetail from './pages/MovieDetail.jsx'
 import Schedule from './pages/Schedule.jsx'
 import Trailers from './pages/Trailers.jsx'
 import Assistant from './pages/Assistant.jsx'
+import Privacy from './pages/Privacy.jsx'
 import entities from './entities.js'
 import './App.css'
 
@@ -27,6 +28,7 @@ function App() {
         <Route path="/screenings/:screeningId" element={<SeatSelection />} />
         <Route path="/booking/confirmation" element={<BookingConfirmation />} />
         <Route path="/my-reservations" element={<MyReservations />} />
+        <Route path="/privacy" element={<Privacy />} />
 
         <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
           <Route index element={<Navigate to="cinemas" replace />} />
