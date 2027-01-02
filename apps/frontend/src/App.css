@@ -565,6 +565,15 @@ pre {
   margin-bottom: 28px;
 }
 
+/* long text (privacy policy): a comfortable line length */
+.legal {
+  max-width: 720px;
+}
+
+.legal section {
+  margin-bottom: 24px;
+}
+
 /* tab titles: the body typeface, quieter than the display font used for movie titles */
 .page-header h1 {
   font-family: var(--sans);

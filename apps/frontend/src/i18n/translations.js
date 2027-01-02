@@ -15,6 +15,7 @@ const translations = {
     'lang.label': 'Language',
     'footer.rights': '© {year} CinemaApp. All rights reserved.',
     'footer.payments': 'Secure payments powered by Stripe',
+    'footer.privacy': 'Privacy policy',
 
     'date.today': 'Today',
     'date.tomorrow': 'Tomorrow',
@@ -179,6 +180,7 @@ const translations = {
     'lang.label': 'Język',
     'footer.rights': '© {year} CinemaApp. Wszelkie prawa zastrzeżone.',
     'footer.payments': 'Bezpieczne płatności obsługuje Stripe',
+    'footer.privacy': 'Polityka prywatności',
 
     'date.today': 'Dziś',
     'date.tomorrow': 'Jutro',
